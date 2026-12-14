@@ -1,0 +1,15 @@
+{
+  "name": "envol-marketing",
+  "version": "2.1.2",
+  "private": true,
+  "description": "Envol Marketing - generador gratuito de marketing con motor local",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "check": "node --check server.js && node --check public/app.js && node --check public/engine.js && node tests/engine.test.js"
+  },
+  "dependencies": {}
+}
