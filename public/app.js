@@ -54,6 +54,8 @@ function translateUI() {
   });
   Object.entries(PLACEHOLDERS).forEach(([id, values]) => { if ($(id)) $(id).placeholder = values[lang === 'en' ? 1 : 0]; });
   $('language').value = lang;
+  if ($('mobileMenuToggle')) $('mobileMenuToggle').setAttribute('aria-label', lang === 'en' ? 'Open navigation menu' : 'Abrir menú de navegación');
+  if ($('navBackdrop')) $('navBackdrop').setAttribute('aria-label', lang === 'en' ? 'Close navigation menu' : 'Cerrar menú de navegación');
   updateCrumb();
   if ($('saved').classList.contains('active')) renderSaved();
 }
@@ -75,18 +77,29 @@ document.querySelectorAll('[data-view]').forEach(button => button.addEventListen
 
 const mobileSide = document.querySelector('.side');
 const mobileMenuToggle = $('mobileMenuToggle');
+const mobileNavBackdrop = $('navBackdrop');
 function closeMobileMenu() {
   if (!mobileSide || !mobileMenuToggle) return;
   mobileSide.classList.remove('menu-open');
+  if (mobileNavBackdrop) mobileNavBackdrop.classList.remove('active');
+  document.body.classList.remove('menu-open');
   mobileMenuToggle.setAttribute('aria-expanded', 'false');
+}
+function openMobileMenu() {
+  if (!mobileSide || !mobileMenuToggle) return;
+  mobileSide.classList.add('menu-open');
+  if (mobileNavBackdrop) mobileNavBackdrop.classList.add('active');
+  document.body.classList.add('menu-open');
+  mobileMenuToggle.setAttribute('aria-expanded', 'true');
 }
 if (mobileSide && mobileMenuToggle) {
   mobileMenuToggle.addEventListener('click', () => {
-    const open = !mobileSide.classList.contains('menu-open');
-    mobileSide.classList.toggle('menu-open', open);
-    mobileMenuToggle.setAttribute('aria-expanded', String(open));
+    if (mobileSide.classList.contains('menu-open')) closeMobileMenu();
+    else openMobileMenu();
   });
+  if (mobileNavBackdrop) mobileNavBackdrop.addEventListener('click', closeMobileMenu);
   document.querySelectorAll('.nav [data-view]').forEach(button => button.addEventListener('click', closeMobileMenu));
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') closeMobileMenu(); });
   window.addEventListener('resize', () => { if (window.innerWidth > 760) closeMobileMenu(); });
 }
 
